@@ -507,6 +507,10 @@ The second build makes a project of the same name: remove the first one before i
 
 Every step was written from a round of manual testing of the real local site in the browser first: each page it touches was opened as the account the step works as, its lists, labels and messages noted, and the signal it gives while it works found (the class a moderation link leaves on a post, the mark of a subscription, the address a reply lands on). The failures of the first runs went back to the browser before the step changed: a forum's address that answers "not found" until the rewrite rules are written again, a private forum whose heading says "Private:" twice, a pending topic a moderator does not see in its forum until it follows "(+1 hidden)", a spammed topic that lives in a view of its own in the administration, a row in the trash whose title carries a hidden "(Child of …)", an edit that leaves no line in the log when only the topic's status changed, and the author of a closed topic who still gets the reply form although the forums refuse what it sends.
 
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
