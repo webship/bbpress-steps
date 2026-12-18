@@ -4,6 +4,10 @@
 
 [![Test](https://github.com/webship/bbpress-steps/actions/workflows/test.yml/badge.svg)](https://github.com/webship/bbpress-steps/actions/workflows/test.yml)
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/bbpress-steps) · [GitHub](https://github.com/webship/bbpress-steps) · [Issues](https://github.com/webship/bbpress-steps/issues) · [Releases](https://github.com/webship/bbpress-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/bbpress-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 Cucumber step definitions for testing forums on WordPress with bbPress, with
 [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD browser automation
 harness built on Playwright and Cucumber-js.
@@ -224,10 +228,14 @@ Not tested: threaded replies (the setting is off, as the plugin sets it), anonym
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/bbpress-steps
+npm install --save-dev webship-js @webship-js/bbpress-steps
 ```
 
 npm installs `@webship-js/wordpress-steps` with it. List only this pack's step files in `cucumber.js`: it loads the WordPress pack's itself. A project that also lists the WordPress pack's glob is fine while npm installed one copy of it (Node loads a file once); a second, nested copy (the project pins another release line of the WordPress pack) would register every WordPress step twice, so drop that glob then.
+
+Then add its steps to `cucumber.js`, after those of webship-js, as in [From nothing to a green run](#from-nothing-to-a-green-run).
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-bbpress`](https://webship.co/docs/webship-workspace/1.0.x/plugins/bbpress) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-bbpress#install).
 
 ## What is included
 
@@ -258,6 +266,21 @@ Text, links, fields, buttons, dialogs, the status code and the headers of a page
   - the mail in the mail catcher, polled until it arrives. The forums send it in the request that takes the post, so its absence is read at once.
 - **Test content, made the way a person makes it.** `Given there is a topic "…" in "…" by "participant"` logs that account in (once in a run; later steps take its session over), posts through the forum's own form, and gives the scenario's own session back. `Given there is no topic "…"` is the work of the account `worldParameters.forums.moderator` names, in the topics list of the administration: to the trash, then deleted for good.
 - **Failures say what was found.** `Expected the topic to have 5 post(s), but it has 3 ("Viewing 3 posts - 1 through 3 (of 3 total)").` with a hint on where to look.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of bbPress (the build makes them with its own tools).
+
+| User | Role in bbPress | What they can do |
+| --- | --- | --- |
+| `admin` | administrator + bbp_keymaster | The site and every forum setting |
+| `keymaster` | bbp_keymaster | Everything in the forums, their settings and tools |
+| `moderator` | bbp_moderator | Every topic and reply, hidden forums |
+| `participant` | bbp_participant | Creates topics and replies, private forums |
+| `spectator` | bbp_spectator | Reads public forums only |
+| `blocked` | bbp_blocked | No forum access (refusal cases) |
+
+Roles as bbPress documents them: https://codex.bbpress.org/getting-started/before-installing/bbpress-user-roles-and-capabilities/
 
 ## Accounts
 
