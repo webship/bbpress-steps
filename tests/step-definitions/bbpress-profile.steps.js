@@ -43,19 +43,25 @@ function loginOf(world, who) {
   return users[who] ? resolveUser(world, who).username : who;
 }
 
+/**
+ * The login name in the site's toolbar: its "username" item, which WordPress 7.2 always writes
+ * (hidden when it is the display name too), else the display name, which an older WordPress
+ * writes alone when it is the login name. From 7.2 the display name item reads "Howdy, <name>".
+ */
+function toolbarLogin() {
+  const info = document.querySelector('#wp-admin-bar-user-info');
+  if (!info) return '';
+  const own = info.querySelector('.username') || info.querySelector('.user-display-name') || info.querySelector('.display-name');
+  return own ? own.textContent.trim() : '';
+}
+
 /** The login name of the account the browser is logged in as, read from the site's toolbar. */
 async function currentLogin(world) {
-  const login = await world.page.evaluate(() => {
-    const own = document.querySelector('#wp-admin-bar-user-info .username, #wp-admin-bar-user-info .display-name');
-    return own ? own.textContent.trim() : '';
-  }).catch(() => '');
+  const login = await world.page.evaluate(toolbarLogin).catch(() => '');
   if (login) return login;
   // No toolbar on the page (a blank page, a page of another site): ask the forums' own redirect.
   await navigate(world, forumsRoot(world));
-  const again = await world.page.evaluate(() => {
-    const own = document.querySelector('#wp-admin-bar-user-info .username, #wp-admin-bar-user-info .display-name');
-    return own ? own.textContent.trim() : '';
-  }).catch(() => '');
+  const again = await world.page.evaluate(toolbarLogin).catch(() => '');
   if (!again) {
     throw friendly({ message: 'No account is logged in: the page has no toolbar of the site.', hint: 'Log in first: Given I am a logged in user with the "participant" user. A site that hides the toolbar from its members cannot tell the step whose profile "my" means.' });
   }
